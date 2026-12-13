@@ -1,0 +1,7 @@
+services:
+  app:
+    image: ${RECIPE_IMAGE:-recipehub:local}
+    container_name: recipehub-app
+    ports:
+    -   "8081:5000"
+    restart: unless-stopped
