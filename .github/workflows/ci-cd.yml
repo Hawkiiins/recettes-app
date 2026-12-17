@@ -37,7 +37,7 @@ jobs:
       - run: docker build -t "$IMAGE" . && docker push "$IMAGE"
         env:
           IMAGE: ${{ steps.image.outputs.name }}
-  deploy:
+    deploy:
     needs: publish
     runs-on: [self-hosted, Windows, X64, recipehub]
     concurrency:
@@ -48,12 +48,17 @@ jobs:
       packages: read
     steps:
       - uses: actions/checkout@v4
-      - name: Login and deploy
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Deploy
         shell: powershell
         env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE: ${{ needs.publish.outputs.image }}
         run: |
-          $env:TOKEN | docker login ghcr.io -u $env:GITHUB_ACTOR --password-stdin
-          if ($LASTEXITCODE -ne 0) { throw 'Login failed' }
-          try { ./scripts/deploy.ps1 -Image $env:IMAGE } finally { docker logout ghcr.io }
+          ./scripts/deploy.ps1 -Image $env:IMAGE
