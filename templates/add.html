@@ -1,1 +1,86 @@
-{% extends 'base.html' %}{% block content %}<h1>Publier une recette</h1><form method="post"><label>Titre<input name="title" required maxlength="120"></label><label>Ingrédients<textarea name="ingredients" required maxlength="5000"></textarea></label><label>Instructions<textarea name="instructions" required maxlength="10000"></textarea></label><button>Publier</button></form>{% endblock %}
+{% extends 'base.html' %}
+
+{% block title %}Publier une recette — RecipeHub{% endblock %}
+
+{% block content %}
+<div class="page-nav">
+  <a href="{{ url_for('index') }}" class="back-link">
+    <span aria-hidden="true">&larr;</span> Retour aux recettes
+  </a>
+</div>
+
+<section class="form-shell">
+  <div class="form-header">
+    <span class="recipe-tag">Nouvelle création</span>
+    <h1>Publier une recette</h1>
+    <p>Partagez vos ingrédients et vos étapes pour inspirer la communauté.</p>
+  </div>
+
+  <form method="post" class="recipe-form">
+    <div class="field">
+      <div class="field-top">
+        <label for="title">Titre de la recette</label>
+        <span class="char-count" data-for="title">0 / 120</span>
+      </div>
+      <input
+        id="title"
+        name="title"
+        required
+        maxlength="120"
+        placeholder="Ex. Tarte Tatin aux pommes caramélisées"
+        autocomplete="off"
+      >
+    </div>
+
+    <div class="field">
+      <div class="field-top">
+        <label for="ingredients">Ingrédients</label>
+        <span class="char-count" data-for="ingredients">0 / 5000</span>
+      </div>
+      <textarea
+        id="ingredients"
+        name="ingredients"
+        required
+        maxlength="5000"
+        rows="6"
+        placeholder="Un ingrédient par ligne :&#10;6 pommes Golden&#10;1 pâte feuilletée&#10;100 g de sucre&#10;60 g de beurre demi-sel"
+      ></textarea>
+      <p class="field-help">Astuce : mettez un ingrédient par ligne pour obtenir une liste à cocher.</p>
+    </div>
+
+    <div class="field">
+      <div class="field-top">
+        <label for="instructions">Instructions</label>
+        <span class="char-count" data-for="instructions">0 / 10000</span>
+      </div>
+      <textarea
+        id="instructions"
+        name="instructions"
+        required
+        maxlength="10000"
+        rows="8"
+        placeholder="Décrivez chaque étape sur une ligne :&#10;Préchauffez le four à 180 °C.&#10;Préparez un caramel ambré dans le moule.&#10;Disposez les pommes puis recouvrez de pâte."
+      ></textarea>
+      <p class="field-help">Astuce : chaque ligne deviendra une étape numérotée.</p>
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('index') }}" class="btn btn-ghost">Annuler</a>
+      <button type="submit" class="btn btn-primary btn-lg">Publier la recette</button>
+    </div>
+  </form>
+</section>
+
+<script>
+  document.querySelectorAll('.char-count').forEach(function (counter) {
+    var input = document.getElementById(counter.dataset.for);
+    if (!input) return;
+    var max = input.getAttribute('maxlength') || '';
+    var update = function () {
+      counter.textContent = input.value.length + ' / ' + max;
+    };
+    input.addEventListener('input', update);
+    update();
+  });
+</script>
+{% endblock %}
