@@ -1,1 +1,103 @@
-{% extends 'base.html' %}{% block content %}<h1>À table ! - Version 2</h1><p>Découvrez et partagez vos recettes préférées.</p><form><input name="q" value="{{ q }}" placeholder="Rechercher une recette"><button>Rechercher</button></form><section>{% for r in recipes %}<article><h2><a href="/recipe/{{ r.id }}">{{ r.title }}</a></h2><p>{{ r.ingredients[:150] }}</p></article>{% else %}<p>Aucune recette trouvée.</p>{% endfor %}</section>{% endblock %}
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-badge">
+    <span class="badge-dot" aria-hidden="true"></span>
+    Carnet culinaire · Version 2
+  </div>
+  <h1>À table !</h1>
+  <p class="hero-subtitle">Découvrez, cuisinez et partagez vos recettes préférées avec simplicité.</p>
+
+  <form class="search-bar" method="get" action="{{ url_for('index') }}" role="search">
+    <span class="search-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+    </span>
+    <input
+      type="search"
+      name="q"
+      value="{{ q }}"
+      placeholder="Rechercher une recette (ex. Tarte, Risotto, Ramen…)"
+      aria-label="Rechercher une recette"
+    >
+    {% if q %}
+      <a href="{{ url_for('index') }}" class="search-clear" title="Effacer la recherche" aria-label="Effacer la recherche">&times;</a>
+    {% endif %}
+    <button type="submit" class="btn btn-primary">Rechercher</button>
+  </form>
+</section>
+
+<div class="section-bar">
+  <h2 class="section-title">
+    {% if q %}
+      Résultats pour « {{ q }} »
+    {% else %}
+      Toutes les recettes
+    {% endif %}
+  </h2>
+  <span class="count-pill">
+    {{ recipes|length }} recette{% if recipes|length != 1 %}s{% endif %}
+  </span>
+</div>
+
+{% if recipes %}
+  <section class="recipe-grid" aria-label="Liste des recettes">
+    {% for r in recipes %}
+      {% set ing_lines = r.ingredients.splitlines() | map('trim') | select | list %}
+      {% set step_lines = r.instructions.splitlines() | map('trim') | select | list %}
+      <article class="recipe-card tone-{{ loop.index0 % 4 }}">
+        <a href="{{ url_for('recipe', id=r.id) }}" class="recipe-card-link">
+          <div class="card-banner">
+            <span class="card-id">N° {{ '%02d'|format(r.id) }}</span>
+            <span class="card-emblem" aria-hidden="true">
+              {% if loop.index0 % 4 == 0 %}
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-7 7c0 2.38 1.19 4.47 3 5.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26c1.81-1.27 3-3.36 3-5.74a7 7 0 0 0-7-7Z"/><path d="M9 21h6"/></svg>
+              {% elif loop.index0 % 4 == 1 %}
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+              {% elif loop.index0 % 4 == 2 %}
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+              {% else %}
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20"/><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="m4 8 16-4"/><path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/></svg>
+              {% endif %}
+            </span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">{{ r.title }}</h3>
+            <p class="card-excerpt">{{ r.ingredients[:150] }}{% if r.ingredients|length > 150 %}…{% endif %}</p>
+            <div class="card-meta">
+              <span class="meta-chip">{{ ing_lines|length }} ingrédient{% if ing_lines|length > 1 %}s{% endif %}</span>
+              <span class="meta-chip">{{ step_lines|length }} étape{% if step_lines|length > 1 %}s{% endif %}</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="card-cta">Voir la recette</span>
+            <span class="card-arrow" aria-hidden="true">&rarr;</span>
+          </div>
+        </a>
+      </article>
+    {% endfor %}
+  </section>
+{% else %}
+  <section class="empty-state">
+    <div class="empty-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M8 15s1.5-2 4-2 4 2 4 2"/>
+        <line x1="9" y1="9" x2="9.01" y2="9"/>
+        <line x1="15" y1="9" x2="15.01" y2="9"/>
+      </svg>
+    </div>
+    <h3>Aucune recette trouvée.</h3>
+    {% if q %}
+      <p>Aucun plat ne correspond à « {{ q }} ». Essayez un autre mot-clé ou parcourez tout le carnet.</p>
+      <a href="{{ url_for('index') }}" class="btn btn-secondary">Afficher toutes les recettes</a>
+    {% else %}
+      <p>Le carnet est encore vide. Soyez le premier à partager votre spécialité !</p>
+      <a href="{{ url_for('add') }}" class="btn btn-primary">Publier une recette</a>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

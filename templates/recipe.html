@@ -1,1 +1,80 @@
-{% extends 'base.html' %}{% block content %}<h1>{{ recipe.title }}</h1><article><h2>Ingrédients</h2><p class="lines">{{ recipe.ingredients }}</p><h2>Préparation</h2><p class="lines">{{ recipe.instructions }}</p></article>{% endblock %}
+{% extends 'base.html' %}
+
+{% block title %}{{ recipe.title }} — RecipeHub{% endblock %}
+
+{% block content %}
+{% set ing_lines = recipe.ingredients.splitlines() | map('trim') | select | list %}
+{% set step_lines = recipe.instructions.splitlines() | map('trim') | select | list %}
+
+<div class="page-nav">
+  <a href="{{ url_for('index') }}" class="back-link">
+    <span aria-hidden="true">&larr;</span> Retour aux recettes
+  </a>
+  <button type="button" class="btn btn-ghost btn-sm print-btn" onclick="window.print()">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="6 9 6 2 18 2 18 9"/>
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+      <rect x="6" y="14" width="12" height="8"/>
+    </svg>
+    <span>Imprimer</span>
+  </button>
+</div>
+
+<article class="recipe-detail">
+  <header class="recipe-hero">
+    <span class="recipe-tag">Recette N° {{ '%02d'|format(recipe.id) }}</span>
+    <h1>{{ recipe.title }}</h1>
+    <div class="recipe-stats">
+      <span class="stat-pill">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        {{ ing_lines|length }} ingrédient{% if ing_lines|length > 1 %}s{% endif %}
+      </span>
+      <span class="stat-pill">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        {{ step_lines|length }} étape{% if step_lines|length > 1 %}s{% endif %}
+      </span>
+    </div>
+  </header>
+
+  <div class="recipe-layout">
+    <section class="detail-panel ingredients-panel">
+      <div class="panel-heading">
+        <h2>Ingrédients</h2>
+        <span class="panel-hint">Cochez au fur et à mesure</span>
+      </div>
+      {% if ing_lines|length > 1 %}
+        <ul class="checklist">
+          {% for line in ing_lines %}
+            <li>
+              <label class="check-item">
+                <input type="checkbox">
+                <span>{{ line }}</span>
+              </label>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="lines">{{ recipe.ingredients }}</p>
+      {% endif %}
+    </section>
+
+    <section class="detail-panel instructions-panel">
+      <div class="panel-heading">
+        <h2>Préparation</h2>
+      </div>
+      {% if step_lines|length > 1 %}
+        <ol class="steps-list">
+          {% for step in step_lines %}
+            <li class="step-item">
+              <span class="step-num">{{ loop.index }}</span>
+              <p class="step-text">{{ step }}</p>
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="lines">{{ recipe.instructions }}</p>
+      {% endif %}
+    </section>
+  </div>
+</article>
+{% endblock %}
