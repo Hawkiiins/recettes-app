@@ -22,3 +22,5 @@ def test_invalid(client):
 
 def test_missing(client):
     assert client.get('/recipe/999').status_code == 404
+def test_test(client):
+    assert 1==2

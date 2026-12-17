@@ -1,0 +1,39 @@
+#!/bin/sh
+set -e
+
+# Detect Python (prefer local virtualenv)
+if [ -x ".venv/Scripts/python.exe" ]; then
+    PYTHON=".venv/Scripts/python.exe"
+elif [ -x ".venv/bin/python" ]; then
+    PYTHON=".venv/bin/python"
+elif command -v python3 >/dev/null 2>&1; then
+    PYTHON="python3"
+else
+    PYTHON="python"
+fi
+
+# Collect staged Python files (added, copied, modified)
+STAGED_PY=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.py$' || true)
+
+if [ -n "$STAGED_PY" ]; then
+    echo "[pre-commit] Verification de la syntaxe Python..."
+    for file in $STAGED_PY; do
+        "$PYTHON" -m py_compile "$file"
+    done
+    echo "[pre-commit] Syntaxe Python OK."
+fi
+
+# Collect staged HTML/YAML files for basic check if PyYAML is installed
+STAGED_YML=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(yml|yaml)$' || true)
+
+if [ -n "$STAGED_YML" ]; then
+    if "$PYTHON" -c "import yaml" >/dev/null 2>&1; then
+        echo "[pre-commit] Verification de la syntaxe YAML..."
+        for file in $STAGED_YML; do
+            "$PYTHON" -c "import sys, yaml; yaml.safe_load(open(sys.argv[1], encoding='utf-8'))" "$file"
+        done
+        echo "[pre-commit] Syntaxe YAML OK."
+    fi
+fi
+
+exit 0
